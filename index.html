@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f5c36">
+<title>EcoRota – Coleta, reciclagem e denúncia na Serra</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<style>
+/* ===== Cores (o painel de acessibilidade troca estas variáveis) ===== */
+:root{--verde:#2f5a27;--claro:#a9d296;--suave:#e9f4e4;--azul:#0b4f8a;--fundo:#f4f8f2;--sup:#fff;--texto:#16241a;--borda:#6b8372;--linha:#d5e5cf;--no-verde:#fff;--no-claro:#16300f;--sombra:0 4px 16px rgba(35,70,30,.09)}
+/* Tamanhos em rem: aumentar a letra aumenta o app todo (mínimo 16px) */
+html{font-size:100%}
+html.letra-1{font-size:118%}
+html.letra-2{font-size:136%}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.0625rem;line-height:1.5;background:var(--fundo);color:var(--texto);padding-bottom:170px}
+
+/* Cabeçalho */
+header{background:linear-gradient(135deg,#c4e4b3,var(--claro) 55%,#8fc27c);color:var(--no-claro);padding:16px 16px 40px;border-radius:0 0 32px 32px}
+.topo{max-width:608px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header .marca{width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:var(--sombra);flex:none}
+header h1{flex:1;min-width:150px;font-size:1rem;line-height:1.3;font-weight:600}
+header h1 strong{display:block;font-size:1.55rem;letter-spacing:3px}
+header button{width:auto;margin:0 0 0 auto;min-height:46px;display:flex;align-items:center;gap:6px;background:#fff;color:#16300f;border:2px solid #2f5a27;font-size:1rem}
+header button svg{width:26px;height:26px}
+
+/* Conteúdo */
+main{max-width:640px;margin:-22px auto 0;padding:0 16px 16px}
+section.tela{display:none}
+section.tela.ativa{display:block;animation:entrar .25s ease}
+@keyframes entrar{from{opacity:0;transform:translateY(8px)}}
+h2{background:var(--sup);color:var(--verde);font-size:1.3rem;line-height:1.3;padding:14px 18px;border-radius:18px;box-shadow:var(--sombra);margin-bottom:14px;text-align:center}
+h3{font-size:1.125rem;margin-bottom:6px}
+p{margin-bottom:10px}
+form,.cartao{background:var(--sup);border:1px solid var(--linha);border-radius:18px;padding:16px;box-shadow:var(--sombra)}
+.cartao{margin-top:12px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+form>label:first-child{margin-top:0}
+input,select,textarea{width:100%;min-height:50px;padding:11px 14px;font:inherit;border:2px solid var(--borda);border-radius:12px;background:var(--sup);color:var(--texto)}
+input[type=checkbox]{width:28px;height:28px;min-height:0;flex:none;accent-color:var(--verde)}
+button{display:block;width:100%;min-height:52px;margin-top:14px;padding:10px 18px;font:inherit;font-weight:700;border:2px solid var(--verde);border-radius:28px;background:var(--verde);color:var(--no-verde);cursor:pointer;transition:filter .15s,transform .1s}
+button:hover{filter:brightness(1.12)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:default}
+button.secundario{background:var(--sup);color:var(--azul);border-color:var(--azul)}
+button.perigo{background:var(--sup);color:#9b1c1c;border-color:#9b1c1c}
+:focus-visible{outline:4px solid #e08a00;outline-offset:2px}
+
+/* Etiquetas e avisos */
+.etiqueta{display:inline-block;font-size:1rem;font-weight:700;padding:3px 12px;border-radius:20px;margin:0 6px 8px 0;background:#e1ecf8;color:#083a66}
+.etiqueta.demo{background:#ffe08a;color:#4a3500}
+.aviso{background:#fff4cc;color:#3d2c00;border-left:6px solid #a86b00;padding:12px 14px;border-radius:12px;margin:12px 0}
+.ok{background:#dcf3e2;color:#10321b;border-left-color:#2f5a27}
+.linha{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.linha label{margin:0;font-weight:400}
+img.previa{max-width:100%;border-radius:12px;margin-top:8px}
+.mapa{height:260px;border-radius:18px;border:2px solid var(--linha);margin:10px 0;background:#dde7e0;color:#16241a;overflow:hidden;position:relative;z-index:0}
+.mapa.grande{height:52vh}
+ul{padding-left:22px;margin-bottom:10px}
+
+/* Atalhos da tela inicial */
+.atalhos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.atalhos button{margin:0;min-height:104px;border-radius:18px;background:var(--suave);color:var(--texto);border:1px solid var(--linha);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.atalhos svg{width:36px;height:36px;color:var(--verde)}
+
+/* Cores das lixeiras nas dicas */
+#lista-dicas article{border-top:8px solid}
+#lista-dicas article:nth-child(1){border-top-color:#1565c0}
+#lista-dicas article:nth-child(2){border-top-color:#c62828}
+#lista-dicas article:nth-child(3){border-top-color:#2e7d32}
+#lista-dicas article:nth-child(4){border-top-color:#f2b705}
+#lista-dicas article:nth-child(5){border-top-color:#795548}
+
+/* Barra inferior */
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--sup);border-radius:22px 22px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.12);z-index:1000;max-width:640px;margin:0 auto}
+nav button{margin:0;border:0;border-radius:14px;background:transparent;color:var(--texto);min-height:60px;padding:5px 2px;font-size:1rem;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+nav svg{display:block;width:26px;height:26px;margin:0 auto 3px}
+nav button[aria-current=page]{background:var(--verde);color:var(--no-verde)}
+
+/* Janelas */
+dialog{width:min(92vw,480px);max-height:90vh;margin:auto;border:2px solid var(--linha);border-radius:22px;padding:20px;background:var(--sup);color:var(--texto)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{box-shadow:none;padding:0}
+.opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opcoes button{margin:0;padding:6px;border-radius:14px}
+button[aria-pressed=false]{background:var(--sup);color:var(--texto);border-color:var(--borda)}
+
+/* ===== Modo de alto contraste ===== */
+html.contraste{--verde:#ffe600;--claro:#000;--suave:#000;--azul:#8fd3ff;--fundo:#000;--sup:#000;--texto:#fff;--borda:#fff;--linha:#fff;--no-verde:#000;--no-claro:#fff;--sombra:none}
+html.contraste header{background:#000;border-bottom:3px solid #ffe600}
+html.contraste button.perigo{color:#ff9d9d;border-color:#ff9d9d}
+html.contraste .aviso{background:#000;color:#fff;border:2px solid #ffe600}
+html.contraste nav{border:2px solid #fff}
+
+/* ===== Mais espaço entre linhas e letras ===== */
+html.espaco body{line-height:1.9;letter-spacing:.04em;word-spacing:.12em}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+
+/* Chaves liga/desliga */
+.config h3{color:var(--verde);text-align:center}
+label.chave{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--linha);border-radius:12px;padding:12px;margin-top:10px;min-height:64px;cursor:pointer}
+.chave small{display:block;font-size:1rem;font-weight:400}
+input[role=switch]{appearance:none;width:58px;height:32px;min-height:0;padding:0;flex:none;border-radius:20px;border:2px solid var(--borda);background:var(--borda);position:relative;cursor:pointer}
+input[role=switch]::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+input[role=switch]:checked{background:var(--verde);border-color:var(--verde)}
+input[role=switch]:checked::after{left:28px;background:var(--no-verde)}
+/* Guia */
+.titulo-grupo{margin:18px 0 0;color:var(--verde)}
+details.cartao summary{font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+details.cartao summary::after{content:"+";font-size:1.5rem}
+details.cartao[open] summary::after{content:"−"}
+ol{padding-left:24px}
+ol li{margin-bottom:8px}
+.caminhao-icone{background:var(--verde);color:var(--no-verde);border:2px solid #fff;border-radius:50%;padding:5px}
+.caminhao-icone svg{display:block;width:100%;height:100%}
+
+/* Entrada */
+#entrada{position:fixed;inset:0;z-index:2000;background:var(--sup);overflow-y:auto}
+.passo{min-height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column}
+.abertura{position:relative;height:100%;background:#fff;cursor:pointer;overflow:hidden}
+.logo-abertura{position:absolute;top:47.5%;left:50%;transform:translate(-50%,-50%);width:min(59%,300px);font-family:"Bebas Neue",Oswald,"Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif;font-stretch:condensed;letter-spacing:0}
+.ondas{position:absolute;left:0;bottom:0;width:100%;height:34%;display:block}
+.topo-onda{background:var(--claro);color:var(--no-claro);text-align:center;padding:36px 16px 48px;border-radius:0 0 50% 50%/0 0 40px 40px;font-size:1.25rem;font-weight:700}
+.topo-onda h2{outline:none;background:none;box-shadow:none;color:inherit;padding:0;font-size:1.7rem}
+.topo-onda img{width:92px;height:92px;border-radius:50%;background:#fff;margin-bottom:8px}
+.miolo{padding:20px 16px 32px}
+button.papel{display:flex;align-items:center;gap:18px;min-height:104px;border-radius:56px;padding:12px;background:var(--suave);color:var(--texto);border-color:var(--claro);font-size:1.2rem}
+.papel span{width:76px;height:76px;border-radius:50%;background:var(--verde);display:grid;place-items:center;color:var(--no-verde);flex:none}
+.papel span svg{width:40px;height:40px}
+.nota{text-align:center;margin-top:14px}
+html.contraste .topo-onda{background:#000;border-bottom:3px solid #ffe600}
+
+/* ===== Acabamento executivo ===== */
+:root{--verde:#1f4a2c;--claro:#cfe3c6;--suave:#eef5ea;--fundo:#f3f5f4;--texto:#18211b;--linha:#dde4df;--borda:#75857a;--sombra:0 1px 2px rgba(16,32,22,.06),0 2px 8px rgba(16,32,22,.05)}
+header{background:#1f4a2c;color:#fff;padding:12px 16px;border-radius:0;border-bottom:4px solid #7cb266}
+header .marca{width:48px;height:48px;box-shadow:none}
+header h1{font-weight:400}
+header h1 strong{font-size:1.25rem;letter-spacing:2px;font-weight:700}
+header button{min-height:44px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;font-weight:600}
+main{margin:0 auto;padding-top:20px}
+h2{background:none;box-shadow:none;border-radius:0;text-align:left;padding:0 0 0 12px;border-left:4px solid #7cb266;color:var(--texto);font-size:1.35rem;margin-bottom:16px}
+form,.cartao{border-radius:10px;padding:18px}
+label{font-weight:600}
+input,select,textarea{border-width:1px;border-radius:8px}
+button{border-radius:8px;border-width:1px;font-weight:600;letter-spacing:.01em}
+button.secundario{color:var(--azul);border-color:var(--borda)}
+.etiqueta{border-radius:4px;padding:2px 8px}
+.aviso{border-left-width:4px;border-radius:6px}
+.mapa{border-width:1px;border-radius:10px}
+.atalhos button{background:var(--sup);box-shadow:var(--sombra);border-radius:10px;align-items:flex-start;padding:16px;text-align:left}
+nav{border-radius:0;border-top:1px solid var(--linha);box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+nav button{border-radius:8px}
+dialog{border-radius:12px;border-width:1px}
+.opcoes button{border-radius:8px}
+label.chave{border-radius:8px}
+.topo-onda{border-radius:0;padding:28px 16px;background:#1f4a2c;color:#fff;border-bottom:4px solid #7cb266}
+.topo-onda h2{border:0;text-align:center;padding:0;margin:0;font-size:1.5rem}
+.topo-onda img{width:72px;height:72px}
+button.papel{border-radius:12px;background:var(--sup);border-color:var(--linha);box-shadow:var(--sombra)}
+.papel span{border-radius:10px;width:68px;height:68px}
+/* Caixas de marcar do coletor */
+fieldset{border:0;margin-top:14px}
+legend{font-weight:600;margin-bottom:6px}
+.opcao{display:flex;align-items:center;gap:12px;min-height:48px;margin:6px 0 0;padding:8px 12px;border:1px solid var(--linha);border-radius:8px;font-weight:400}
+
+/* No alto contraste, mantém fundo preto e destaques em amarelo */
+html.contraste{--verde:#ffe600;--claro:#000;--suave:#000;--fundo:#000;--texto:#fff;--linha:#fff;--borda:#fff;--sombra:none}
+html.contraste header,html.contraste .topo-onda{background:#000;color:#fff;border-bottom-color:#ffe600}
+a.botao-link{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;padding:10px 18px;border:1px solid var(--borda);border-radius:8px;background:var(--sup);color:var(--azul);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<!-- ===== ENTRADA: abertura, perfil e cadastro ===== -->
+<div id="entrada" role="dialog" aria-label="Entrada do EcoRota" hidden>
+  <div class="passo abertura" id="passo-abertura">
+    <svg class="logo-abertura" viewBox="0 0 184 60" role="img" aria-label="EcoRota">
+      <defs><clipPath id="redondo"><circle cx="30" cy="30" r="26"/></clipPath></defs>
+      <circle cx="30" cy="30" r="29" fill="#3b5f41"/>
+      <g clip-path="url(#redondo)">
+        <path fill="#b9d6a8" d="M8 50C16 32 34 21 60 21V60H18z"/>
+        <path fill="#8fb583" d="M37 60C39 44 47 34 60 30V60z"/>
+        <path fill="none" stroke="#1d3a24" stroke-width="2.4" stroke-dasharray="6 4" d="M21 56C25 42 36 31 53 25"/>
+      </g>
+      <path fill="#12301a" d="M28 33C27 24 31 15 46 10C47 22 40 28 31 29L29 34zM27 30C19 29 14 24 13 15C23 15 28 21 27 30z"/>
+      <text x="66" y="42" fill="#3b5c41" font-size="34" font-weight="700" textLength="118" lengthAdjust="spacingAndGlyphs">ECOROTA</text>
+    </svg>
+    <svg class="ondas" viewBox="0 0 310 230" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#c3e4b5" d="M0 77C60 68 110 40 175 20S280-2 310 18V230H0z"/>
+      <path fill="#7cb266" fill-opacity=".87" d="M0 28C20 18 45 18 70 22C120 32 160 62 205 85S280 118 310 122V230H0z"/>
+    </svg>
+  </div>
+
+  <div class="passo" id="passo-perfil" hidden>
+    <div class="topo-onda"><h2 tabindex="-1">Seja bem-vindo!</h2><p>Você é:</p></div>
+    <div class="miolo">
+      <button type="button" class="papel" id="sou-morador"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></span>Morador</button>
+      <button type="button" class="papel" id="sou-coletor"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v11H2zM13 10h5l4 4v3h-9"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>Coletor de lixo</button>
+      <button type="button" class="secundario" data-acess>Acessibilidade e Libras</button>
+    </div>
+  </div>
+
+  <div class="passo" id="passo-cadastro" hidden>
+    <div class="topo-onda"><img src="img/icon-192.png" alt=""><h2 tabindex="-1">Cadastre seu endereço</h2></div>
+    <div class="miolo">
+      <form id="form-cadastro">
+        <label for="e-apelido">Apelido</label>
+        <input id="e-apelido" maxlength="30" required placeholder="Como quer ser chamado">
+        <label for="e-bairro">Bairro ou comunidade</label>
+        <select id="e-bairro" required></select>
+        <label for="e-rua">Rua</label>
+        <input id="e-rua" list="lista-ruas-entrada" maxlength="60" required autocomplete="off" placeholder="Nome da rua">
+        <datalist id="lista-ruas-entrada"></datalist>
+        <label for="e-referencia">Ponto de referência (se quiser)</label>
+        <input id="e-referencia" maxlength="80" placeholder="Ex.: perto da escola">
+        <button type="submit">Salvar e entrar</button>
+        <div id="status-cadastro" aria-live="polite"></div>
+      </form>
+      <button type="button" class="secundario" id="sem-cadastro">Entrar sem cadastro</button>
+      <button type="button" class="secundario" id="voltar-perfil">← Voltar</button>
+      <p class="nota">Não pedimos CPF, e-mail nem senha.</p>
+    </div>
+  
+
+  </div>
+
+  <div class="passo" id="passo-coletor" hidden>
+    <div class="topo-onda"><img src="img/icon-192.png" alt=""><h2 tabindex="-1">Cadastro do coletor</h2></div>
+    <div class="miolo">
+      <form id="form-coletor">
+        <label for="c-apelido">Apelido ou nome do grupo</label>
+        <input id="c-apelido" maxlength="40" required>
+        <label for="c-regiao">Região onde coleta</label>
+        <select id="c-regiao" required></select>
+        <fieldset>
+          <legend>Materiais que você coleta</legend>
+          <label class="opcao"><input type="checkbox" name="material" value="Papel">Papel</label>
+          <label class="opcao"><input type="checkbox" name="material" value="Plástico">Plástico</label>
+          <label class="opcao"><input type="checkbox" name="material" value="Vidro">Vidro</label>
+          <label class="opcao"><input type="checkbox" name="material" value="Metal">Metal</label>
+          <label class="opcao"><input type="checkbox" name="material" value="Óleo de cozinha">Óleo de cozinha</label>
+        </fieldset>
+        <label for="c-horarios">Horários em que coleta</label>
+        <input id="c-horarios" maxlength="60" required placeholder="Ex.: dias e turno">
+        <label for="c-contato">Telefone para contato (se quiser)</label>
+        <input id="c-contato" type="tel" maxlength="20">
+        <label class="opcao"><input type="checkbox" id="c-consente">Autorizo mostrar meu telefone</label>
+        <label class="opcao"><input type="checkbox" id="c-mostrar">Quero aparecer na lista de catadores</label>
+        <button type="submit">Salvar cadastro</button>
+        <div id="status-coletor" aria-live="polite"></div>
+      </form>
+      <button type="button" class="secundario" id="voltar-coletor">Voltar</button>
+      <p class="nota">Piloto: o cadastro fica só neste aparelho e não é enviado. Telefone só é salvo se você autorizar. Não pedimos CPF.</p>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="topo">
+    <img class="marca" src="img/icon-192.png" alt="Logo EcoRota">
+    <h1><strong>ECOROTA</strong> <span>Coleta, reciclagem e denúncia na Serra</span></h1>
+    <button type="button" id="abrir-acess" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M4 8l8 1 8-1M12 9v6M12 15l-4 7M12 15l4 7"/></svg>Acessibilidade</button>
+  </div>
+</header>
+
+<main>
+  <p class="aviso" id="faixa-demo" hidden><span class="etiqueta demo">DEMONSTRAÇÃO</span> Ruas, horários e pedidos são exemplos fictícios, não dados oficiais.</p>
+  <!-- ===== 1. INÍCIO ===== -->
+  <section class="tela ativa" id="inicio" aria-labelledby="t-inicio">
+    <h2 id="t-inicio">Quando passa a coleta?</h2>
+    <form id="form-busca">
+      <label for="busca-bairro">Bairro ou comunidade</label>
+      <select id="busca-bairro" required></select>
+      <label for="busca-rua">Rua</label>
+      <input id="busca-rua" list="lista-ruas" required autocomplete="off" placeholder="Digite o nome da rua">
+      <datalist id="lista-ruas"></datalist>
+      <button type="submit">Ver coleta</button>
+    </form>
+    <div id="resultado" aria-live="polite"></div>
+    <div class="atalhos">
+      <button type="button" data-ir="alertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 22h4"/></svg>Receber lembrete</button>
+      <button type="button" data-ir="denunciar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 3zM12 10v4M12 17v.1"/></svg>Fazer denúncia</button>
+      <button type="button" data-ir="guia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-12 14M5 21c2-6 5-9 10-11"/></svg>Guia de descarte</button>
+      <button type="button" data-ir="catadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 21c0-4 3-7 6.500-7s6.500 3 6.500 7M16 5a3.500 3.500 0 010 6.500M18 15c2.200 1 3.500 3.200 3.500 6"/></svg>Ver catadores</button>
+    </div>
+    <div id="area-opiniao"></div>
+    <details class="cartao">
+      <summary>Como testar o piloto</summary>
+      <ol>
+        <li>Escolha o bairro e a rua e toque em <strong>Ver coleta</strong>.</li>
+        <li>Registre uma denúncia e veja no <strong>Mapa</strong>.</li>
+        <li>Em <strong>Catadores</strong>, peça uma retirada.</li>
+      </ol>
+    </details>
+    <button class="secundario" data-ir="privacidade">Meus dados e privacidade</button>
+  </section>
+
+  <!-- ===== 2. ALERTAS (cadastro mínimo + lembrete) ===== -->
+  <section class="tela" id="alertas" aria-labelledby="t-alertas">
+    <h2 id="t-alertas">Lembrete da coleta</h2>
+    <div class="cartao config">
+      <h3>Configurar notificações</h3>
+      <label class="chave" for="n-coleta"><span><strong>Lembretes de coleta</strong><small>Aviso antes da coleta da sua rua</small></span>
+        <input type="checkbox" role="switch" id="n-coleta"></label>
+      <label class="chave" for="n-caminhao"><span><strong>Caminhão por perto</strong><small>Aviso na tela durante a simulação</small></span>
+        <input type="checkbox" role="switch" id="n-caminhao"></label>
+      <label class="chave" for="n-lixeiras"><span><strong>Alerta de lixeiras cheias</strong><small>Em breve: ainda não há dados das lixeiras</small></span>
+        <input type="checkbox" role="switch" id="n-lixeiras"></label>
+      <label class="chave" for="n-dicas"><span><strong>Dicas de reciclagem</strong><small>Uma dica por semana</small></span>
+        <input type="checkbox" role="switch" id="n-dicas"></label>
+      <div id="status-config" aria-live="polite"></div>
+    </div>
+    <div id="aviso-notificacao" class="aviso"></div>
+    <form id="form-alerta">
+      <label for="apelido">Apelido</label>
+      <input id="apelido" maxlength="30" required>
+      <label for="cad-bairro">Bairro ou comunidade</label>
+      <select id="cad-bairro" required></select>
+      <label for="cad-rua">Rua</label>
+      <input id="cad-rua" list="lista-ruas-cad" maxlength="60" required autocomplete="off">
+      <datalist id="lista-ruas-cad"></datalist>
+      <label for="referencia">Ponto de referência</label>
+      <input id="referencia" maxlength="80">
+      <label for="quando">Quando avisar</label>
+      <select id="quando">
+        <option value="vespera">Na véspera da coleta</option>
+        <option value="dia">No dia da coleta</option>
+      </select>
+      <label for="horario">Horário do aviso</label>
+      <input id="horario" type="time" value="19:00" required>
+      <button type="submit">Salvar lembrete</button>
+    </form>
+    <button class="perigo" id="desativar" hidden>Desligar lembrete</button>
+    <div id="status-alerta" aria-live="polite"></div>
+    <p class="aviso">Importante: neste piloto o aviso só aparece com o EcoRota aberto (pode estar em segundo plano). Se o celular fechar o app, o aviso não chega. No máximo 1 aviso por dia.</p>
+  </section>
+
+  <!-- ===== 3. DENUNCIAR ===== -->
+  <section class="tela" id="denunciar" aria-labelledby="t-denunciar">
+    <h2 id="t-denunciar">Denunciar problema</h2>
+    <p class="aviso"><strong>Piloto:</strong> a denúncia fica guardada só neste aparelho. Ela ainda <strong>não é enviada</strong> à prefeitura. Depois de registrar, você pode mandar o texto por WhatsApp, se quiser.</p>
+    <form id="form-denuncia">
+      <label for="tipo">Tipo de problema</label>
+      <select id="tipo">
+        <option>Descarte irregular</option>
+        <option>Coleta não realizada</option>
+      </select>
+      <label for="descricao">Descrição curta</label>
+      <textarea id="descricao" rows="3" maxlength="200" required placeholder="Ex.: entulho na calçada"></textarea>
+      <label for="foto">Foto (se quiser)</label>
+      <p class="aviso">Não fotografe rostos nem placas de veículos.</p>
+      <input id="foto" type="file" accept="image/*">
+      <img id="previa" class="previa" alt="Prévia da foto escolhida" hidden>
+      <label>Local do problema</label>
+      <button type="button" class="secundario" id="usar-local">Usar minha localização</button>
+      <p>Ou toque no mapa para marcar o ponto.</p>
+      <div id="mapa-denuncia" class="mapa" role="application" aria-label="Mapa para marcar o local"></div>
+      <p id="local-texto" aria-live="polite">Nenhum local marcado.</p>
+      <button type="submit">Registrar denúncia</button>
+    </form>
+    <div id="status-denuncia" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== 4. MAPA ===== -->
+  <section class="tela" id="mapa" aria-labelledby="t-mapa">
+    <h2 id="t-mapa">Mapa de ocorrências</h2>
+    <p><span class="etiqueta" style="background:#b91c1c;color:#fff">● Aberta</span>
+       <span class="etiqueta" style="background:#8a5300;color:#fff">● Encaminhada</span>
+       <span class="etiqueta" style="background:#1f5c36;color:#fff">● Resolvida</span></p>
+    <div id="mapa-geral" class="mapa grande" role="application" aria-label="Mapa de ocorrências em Tianguá"></div>
+    <h3 style="margin-top:16px">Lista</h3>
+    <div id="lista-ocorrencias"></div>
+  </section>
+
+  <!-- ===== 5. GUIA DE DESCARTE ===== -->
+  <section class="tela" id="guia" aria-labelledby="t-guia">
+    <h2 id="t-guia">Guia de descarte</h2>
+    <p class="aviso">Orientações gerais, <strong>em revisão</strong>. Siga também a equipe de saúde e a prefeitura.</p>
+    <label for="busca-guia">O que você quer descartar?</label>
+    <input id="busca-guia" type="search" placeholder="Ex.: lâmpada, vidro, papel">
+    <h3 class="titulo-grupo">Cuidado especial</h3>
+    <div id="lista-guia"></div>
+    <h3 class="titulo-grupo">Como separar o lixo</h3>
+    <div id="lista-dicas"></div>
+    <p id="guia-vazio" class="aviso" hidden>Nada encontrado. Tente outra palavra.</p>
+  </section>
+
+  <!-- ===== CAMINHÃO (simulação) ===== -->
+  <section class="tela" id="caminhao" aria-labelledby="t-cam">
+    <h2 id="t-cam">Onde está o caminhão?</h2>
+    <p class="aviso"><span class="etiqueta demo">DEMONSTRAÇÃO</span><br>Esta é uma <strong>simulação</strong>. Não mostra a posição real de nenhum caminhão.</p>
+    <p>Toque no mapa para marcar o seu ponto. Ele não é salvo.</p>
+    <div id="mapa-caminhao" class="mapa grande" role="application" aria-label="Mapa com simulação do caminhão"></div>
+    <div id="status-caminhao" aria-live="polite"></div>
+    <button type="button" id="simular">Iniciar simulação</button>
+  </section>
+
+  <!-- ===== 6. CATADORES ===== -->
+  <section class="tela" id="catadores" aria-labelledby="t-catadores">
+    <h2 id="t-catadores">Catadores</h2>
+    <p class="aviso">O contato de um catador só aparece <strong>com o consentimento dele</strong>. Neste piloto, nenhum contato é mostrado.</p>
+    <button type="button" id="abrir-coletor">Sou coletor: fazer cadastro</button>
+    <div id="lista-catadores"></div>
+    <button type="button" id="abrir-painel" hidden>Ver pedidos de retirada (catador)</button>
+    <h3 class="titulo-grupo">Pedir retirada de recicláveis</h3>
+    <p class="aviso"><strong>Piloto:</strong> o pedido fica só neste aparelho. Ele ainda não chega a outros celulares.</p>
+    <form id="form-pedido">
+      <label for="r-material">Material</label>
+      <select id="r-material" required><option value="">Escolha…</option><option>Papel</option><option>Plástico</option><option>Vidro</option><option>Metal</option><option>Óleo de cozinha</option></select>
+      <label for="r-bairro">Bairro ou comunidade</label>
+      <select id="r-bairro" required></select>
+      <label for="r-rua">Rua</label>
+      <input id="r-rua" maxlength="60" required>
+      <label for="r-ref">Ponto de referência (se quiser)</label>
+      <input id="r-ref" maxlength="80">
+      <button type="submit">Registrar pedido</button>
+      <div id="status-pedido" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- ===== PAINEL DO CATADOR ===== -->
+  <section class="tela" id="painel-catador" aria-labelledby="t-painel">
+    <h2 id="t-painel">Pedidos de retirada</h2>
+    <div id="meu-perfil"></div>
+    <label class="opcao"><input type="checkbox" id="ver-todos">Ver pedidos de todas as regiões e materiais</label>
+    <div id="status-painel" aria-live="polite"></div>
+    <div id="lista-pedidos"></div>
+    <button type="button" class="secundario" id="editar-catador">Editar meu perfil</button>
+  </section>
+
+  <!-- ===== PRIVACIDADE ===== -->
+  <section class="tela" id="privacidade" aria-labelledby="t-priv">
+    <h2 id="t-priv">Meus dados</h2>
+    <p>Guardamos só o que você informar: apelido, bairro, rua, ponto de referência, lembrete, denúncias (texto, foto e local) preferências de acessibilidade pedidos de retirada e, se for catador, apelido, região, materiais, horários e telefone (só se autorizar).</p>
+    <p>Tudo fica <strong>neste aparelho</strong>. Não pedimos CPF.</p>
+    <p>Os mapas vêm do OpenStreetMap e do site unpkg, que recebem seu endereço de internet (IP) ao carregar.</p>
+    <p>Se você ligar a tradução em Libras, o texto escolhido é enviado ao serviço VLibras, do governo federal.</p>
+    <p>O WhatsApp e o link de opinião são <strong>serviços externos</strong>, com regras próprias. Eles só abrem quando você toca. O que você enviar por lá não é apagado pelo botão abaixo.</p>
+    <button class="perigo" id="apagar">Apagar todos os meus dados</button>
+    <div id="status-apagar" aria-live="polite"></div>
+  </section>
+</main>
+
+<nav aria-label="Menu principal">
+  <button data-ir="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>Início</button>
+  <button data-ir="caminhao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v11H2zM13 10h5l4 4v3h-9"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Caminhão</button>
+  <button data-ir="alertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 22h4"/></svg>Alertas</button>
+  <button data-ir="denunciar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 3zM12 10v4M12 17v.1"/></svg>Denunciar</button>
+  <button data-ir="guia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-12 14M5 21c2-6 5-9 10-11"/></svg>Guia</button>
+  <button data-ir="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 00-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg>Mapa</button>
+</nav>
+
+<!-- Painel de acessibilidade -->
+<dialog id="painel-acess" aria-labelledby="t-acess">
+  <h2 id="t-acess">Acessibilidade</h2>
+  <h3 id="t-letra">Tamanho da letra</h3>
+  <div class="opcoes" role="group" aria-labelledby="t-letra">
+    <button type="button" data-letra="0">Normal</button>
+    <button type="button" data-letra="1">Grande</button>
+    <button type="button" data-letra="2">Maior</button>
+  </div>
+  <button type="button" id="op-contraste">Alto contraste</button>
+  <button type="button" id="op-espaco">Mais espaço no texto</button>
+  <button type="button" id="op-libras" class="secundario">Traduzir para Libras</button>
+  <button type="button" id="op-ouvir" class="secundario">Ouvir esta tela</button>
+  <button type="button" id="op-padrao" class="secundario">Voltar ao padrão</button>
+  <p id="nota-acess" style="margin-top:12px"></p>
+  <button type="button" id="fechar-acess">Fechar</button>
+</dialog>
+
+<!-- Consentimento LGPD: aparece antes de salvar qualquer dado -->
+<dialog id="consentimento" aria-labelledby="t-cons">
+  <h2 id="t-cons">Podemos salvar seus dados?</h2>
+  <p>Eles ficam só neste aparelho e servem para o lembrete e para suas denúncias. Você pode apagar tudo em "Meus dados".</p>
+  <div class="linha">
+    <input type="checkbox" id="aceito">
+    <label for="aceito">Li e concordo (Lei de Proteção de Dados – LGPD).</label>
+  </div>
+  <button id="cons-sim" disabled>Concordar e salvar</button>
+  <button id="cons-nao" class="secundario">Não salvar</button>
+</dialog>
+
+<script>
+/* =====================================================================
+   DADOS DE DEMONSTRAÇÃO — edite aqui.
+   TUDO ABAIXO É FICTÍCIO. Não são horários, ruas ou pessoas reais.
+   dias: 0=domingo, 1=segunda ... 6=sábado | tipo: "comum" ou "seletiva"
+   status da rota: "oficial" ou "em validação"
+   Só rota "oficial" mostra dias e horários. coletas: [] = sem dados.
+   Quando os dados forem reais e confirmados, mude DEMONSTRACAO para false.
+   ===================================================================== */
+const DADOS = {
+  DEMONSTRACAO: true,
+  // WhatsApp das denúncias: "" deixa a pessoa escolher o contato. Ou número com DDI e DDD, só dígitos.
+  WHATSAPP_DESTINO: "",
+  // Link do formulário de opinião (https://...). Vazio = o botão não aparece.
+  LINK_OPINIAO: "",
+  // Bairros da sede de Tianguá: Lei Municipal 951/2015 (nomes reais).
+  // Estar nesta lista NÃO significa ter rota: sem rota oficial, aparece "Ainda sem dados oficiais".
+  bairrosSede: [
+    "Afonso Maranguape", "Antão", "Cândido Xavier de Sá", "Centro", "Cruzeiro",
+    "Dom Timóteo", "Frei Galvão", "Gaioso Nunes", "Geraldo Saraiva", "Industrial",
+    "João Nunes", "Laurão", "Narciso Pessoa", "Nenê Plácido", "Paturi",
+    "Pitanga", "Régis Diniz", "Santo Antônio", "Santo Expedito", "São José",
+    "Seminário", "Vereador Anastácio Arruda", "Vereador João Albuquerque", "Vereadora Maria Paixão", "Zé Humberto"
+  ],
+  rotas: [
+    { bairro:"Centro", rua:"Rua Exemplo das Flores", status:"oficial",
+      coletas:[ {dias:[1,3,5], hora:"07:00", tipo:"comum"}, {dias:[2], hora:"14:00", tipo:"seletiva"} ] },
+    { bairro:"Bom Jesus", rua:"Rua Exemplo do Ipê", status:"oficial",
+      coletas:[ {dias:[2,4], hora:"08:00", tipo:"comum"}, {dias:[6], hora:"09:00", tipo:"seletiva"} ] },
+    { bairro:"São João", rua:"Rua Exemplo da Serra", status:"em validação",
+      coletas:[ {dias:[1,4], hora:"13:00", tipo:"comum"} ] },
+    { bairro:"São João", rua:"Rua Exemplo sem Rota", status:"em validação", coletas:[] },
+    { bairro:"Assentamento Nova Esperança", rua:"Estrada Exemplo Principal", status:"oficial",
+      coletas:[ {dias:[3], hora:"10:00", tipo:"comum"} ] }
+  ],
+  // status: "aberta", "encaminhada", "resolvida" ou "rejeitada" (rejeitada não aparece no mapa)
+  ocorrencias: [
+    { id:"d1", tipo:"Descarte irregular", descricao:"Exemplo: entulho em terreno", lat:-3.7302, lng:-40.9915, status:"aberta" },
+    { id:"d2", tipo:"Coleta não realizada", descricao:"Exemplo: lixo acumulado", lat:-3.7255, lng:-40.9870, status:"encaminhada" },
+    { id:"d3", tipo:"Descarte irregular", descricao:"Exemplo: sacos na calçada", lat:-3.7360, lng:-40.9955, status:"resolvida" }
+  ],
+  dicas: [
+    { nome:"Papel", pode:["Jornal e revista","Caixa de papelão","Folha de caderno"], nao:["Papel higiênico","Guardanapo sujo","Papel engordurado"] },
+    { nome:"Plástico", pode:["Garrafa PET","Pote limpo","Embalagem de limpeza vazia"], nao:["Embalagem suja de comida","Fralda","Embalagem de veneno"] },
+    { nome:"Vidro", pode:["Garrafa","Pote de conserva","Frasco limpo"], nao:["Espelho","Lâmpada","Louça e cerâmica"] },
+    { nome:"Metal", pode:["Latinha","Lata de alimento limpa","Tampa de metal"], nao:["Pilha e bateria","Lata de tinta com resto","Esponja de aço"] },
+    { nome:"Orgânico", pode:["Casca de fruta e verdura","Resto de comida","Borra de café e folhas"], nao:["Plástico, vidro ou metal","Remédios","Óleo de cozinha"] }
+  ],
+  guia: [
+    { nome:"Lâmpada fluorescente", passos:["Se quebrou, afaste crianças e animais e abra portas e janelas por pelo menos 15 minutos.",
+      "Use luvas. Não use vassoura nem aspirador.","Recolha os cacos com papelão ou fita adesiva e passe um pano úmido.",
+      "Guarde tudo em um pote bem fechado e identificado.","Leve a um ponto de coleta ou loja que receba lâmpadas."] },
+    { nome:"Componentes químicos", passos:["Deixe na embalagem original, bem fechada. Não misture produtos.",
+      "Não jogue no ralo, no solo, no rio nem queime.","Embalagem de agrotóxico deve ser devolvida conforme a nota de compra.",
+      "Pilhas e baterias vão para pontos de coleta.","Em caso de intoxicação, ligue para o Disque-Intoxicação: 0800 722 6001."] },
+    { nome:"Materiais infectados", passos:["Use luvas e não aperte o saco.","Agulhas vão em recipiente rígido e fechado. Não tente tampar a agulha.",
+      "Pergunte na unidade de saúde onde entregar.","Nunca coloque junto dos recicláveis.","Lave bem as mãos depois."] },
+    { nome:"Vidro quebrado", passos:["Use luvas e calçado fechado.","Coloque os cacos em caixa ou pote rígido, ou enrole em bastante jornal.",
+      "Escreva do lado de fora: VIDRO QUEBRADO.","Entregue na coleta seletiva, se o local aceitar."] },
+    { nome:"Restos de comida", passos:["Se puder, faça compostagem com cascas e folhas.","O restante vai em saco bem fechado, na coleta comum.",
+      "Não misture com recicláveis.","Óleo usado vai em garrafa fechada, nunca na pia."] }
+  ],
+  // Trajeto FICTÍCIO usado só na simulação do caminhão
+  trajetoSimulado: [[-3.7360,-40.9960],[-3.7340,-40.9935],[-3.7318,-40.9918],[-3.7300,-40.9900],[-3.7282,-40.9882],[-3.7262,-40.9870],[-3.7245,-40.9850]],
+  // Pedidos de retirada FICTÍCIOS
+  pedidos: [
+    { id:"p1", material:"Papel", bairro:"Centro", rua:"Rua Exemplo das Flores", referencia:"Ponto fictício A" },
+    { id:"p2", material:"Metal", bairro:"Bom Jesus", rua:"Rua Exemplo do Ipê", referencia:"Ponto fictício B" },
+    { id:"p3", material:"Vidro", bairro:"Assentamento Nova Esperança", rua:"Estrada Exemplo Principal", referencia:"Ponto fictício C" }
+  ],
+  catadores: [
+    { nome:"Catador(a) Exemplo A", materiais:"Papel e papelão", regiao:"Centro" },
+    { nome:"Catador(a) Exemplo B", materiais:"Plástico e metal", regiao:"Bom Jesus e São João" },
+    { nome:"Grupo Exemplo C", materiais:"Vidro, metal e papel", regiao:"Assentamento Nova Esperança" }
+  ]
+};
+
+/* ===== Utilidades ===== */
+const $ = id => document.getElementById(id);
+$("faixa-demo").hidden = !DADOS.DEMONSTRACAO;
+const DIAS = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const CORES = { aberta:"#b91c1c", encaminhada:"#8a5300", resolvida:"#1f5c36", rejeitada:"#555" };
+const TIANGUA = [-3.73, -40.99];
+// Compara textos ignorando acentos, maiúsculas e espaços extras
+const normaliza = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+// Cria elementos usando textContent (evita injeção de HTML)
+function el(tag, texto, classe){
+  const e = document.createElement(tag);
+  if (texto) e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+}
+const etiquetaDemo = () => DADOS.DEMONSTRACAO ? el("span","DEMONSTRAÇÃO","etiqueta demo") : "";
+function mensagem(id, texto, ok){
+  $(id).replaceChildren(el("p", texto, ok ? "aviso ok" : "aviso"));
+}
+
+/* ===== Armazenamento local ===== */
+const ler = (chave, padrao) => {
+  try { return JSON.parse(localStorage.getItem("ecorota_"+chave)) ?? padrao; }
+  catch { return padrao; }
+};
+// Retorna false se o aparelho não conseguir salvar (sem espaço ou bloqueado)
+function gravar(chave, valor){
+  try { localStorage.setItem("ecorota_"+chave, JSON.stringify(valor)); return true; }
+  catch { return false; }
+}
+
+/* ===== Consentimento (LGPD) ===== */
+function pedirConsentimento(){
+  if (ler("consentimento", null)) return Promise.resolve(true);
+  if ($("consentimento").open) return Promise.resolve(false);   // ignora toque duplo
+  return new Promise(resolve => {
+    const d = $("consentimento");
+    $("aceito").checked = false;
+    $("cons-sim").disabled = true;
+    d.returnValue = "";
+    d.onclose = () => {
+      const ok = d.returnValue === "sim" && gravar("consentimento", {em:new Date().toISOString()});
+      if (ok) gravar("acessibilidade", acess);
+      resolve(ok);
+    };
+    d.showModal();
+  });
+}
+$("aceito").onchange = e => $("cons-sim").disabled = !e.target.checked;
+$("cons-sim").onclick = () => $("consentimento").close("sim");
+$("cons-nao").onclick = () => $("consentimento").close("nao");
+
+/* ===== Navegação ===== */
+function irPara(tela){
+  pararLeitura();
+  pararSimulacao();
+  document.querySelectorAll(".tela").forEach(s => s.classList.toggle("ativa", s.id === tela));
+  document.querySelectorAll("nav button").forEach(b => {
+    if (b.dataset.ir === tela) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);
+  if (tela === "mapa") abrirMapaGeral();
+  if (tela === "denunciar") abrirMapaDenuncia();
+  if (tela === "caminhao") abrirMapaCaminhao();
+  if (tela === "painel-catador") mostrarPedidos();
+}
+document.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => irPara(b.dataset.ir));
+
+/* ===== 1. Busca de coleta ===== */
+const ordenar = lista => lista.sort((a,b) => a.localeCompare(b,"pt-BR"));
+// Comunidades que só existem nos dados de exemplo (fora da lista da lei)
+const outras = ordenar([...new Set(DADOS.rotas.map(r => r.bairro))].filter(b => !DADOS.bairrosSede.includes(b)));
+for (const id of ["busca-bairro","cad-bairro","e-bairro","c-regiao","r-bairro"]){
+  $(id).replaceChildren(new Option("Escolha…",""));
+  [["Bairros da sede", ordenar([...DADOS.bairrosSede])], ["Comunidades (exemplo)", outras]].forEach(([titulo, nomes]) => {
+    const grupo = el("optgroup");
+    grupo.label = titulo;
+    nomes.forEach(n => grupo.append(new Option(n, n)));
+    $(id).append(grupo);
+  });
+}
+function sugerirRuas(bairro, idLista){
+  $(idLista).replaceChildren(...DADOS.rotas.filter(r => r.bairro === bairro).map(r => new Option(r.rua)));
+}
+$("busca-bairro").onchange = e => { sugerirRuas(e.target.value,"lista-ruas"); $("busca-rua").value=""; $("resultado").replaceChildren(); };
+$("cad-bairro").onchange = e => sugerirRuas(e.target.value,"lista-ruas-cad");
+
+const acharRota = (bairro, rua) => DADOS.rotas.find(r => r.bairro === bairro && normaliza(r.rua) === normaliza(rua));
+// Só é válida a rota oficial e com coletas cadastradas
+const rotaValida = r => !!r && r.status === "oficial" && r.coletas.length > 0;
+
+$("form-busca").onsubmit = e => {
+  e.preventDefault();
+  const bairro = $("busca-bairro").value, rua = $("busca-rua").value;
+  const rota = acharRota(bairro, rua);
+  const c = el("div", "", "cartao");
+  c.append(etiquetaDemo());
+  if (rota) c.append(el("span", "Rota " + (rota.status === "oficial" ? "oficial" : "em validação"), "etiqueta"));
+  c.append(el("h3", (rota ? rota.rua : rua) + " – " + bairro));
+  if (rotaValida(rota)){
+    rota.coletas.forEach(col => {
+      c.append(el("p", (col.tipo === "seletiva" ? "Coleta seletiva" : "Coleta comum") + ": "
+        + col.dias.map(d => DIAS[d]).join(", ") + ", às " + col.hora));
+    });
+  } else {
+    c.append(el("p", "Ainda sem dados oficiais", "aviso"));
+  }
+  $("resultado").replaceChildren(c);
+};
+
+/* ===== 2. Alertas ===== */
+const temNotificacao = "Notification" in window;
+function atualizarAvisoNotificacao(){
+  const a = $("aviso-notificacao");
+  a.className = "aviso";
+  if (!temNotificacao)
+    a.textContent = "Este navegador não suporta notificações. No iPhone, tente adicionar o EcoRota à Tela de Início. Com o app aberto, mostramos o aviso na tela.";
+  else if (Notification.permission === "denied")
+    a.textContent = "As notificações estão bloqueadas. Libere nas configurações do navegador. Com o app aberto, mostramos o aviso na tela.";
+  else if (Notification.permission === "granted"){ a.textContent = "Notificações liberadas."; a.className = "aviso ok"; }
+  else a.textContent = "Ao salvar, o navegador vai pedir permissão para avisar você.";
+}
+
+function preencherCadastro(){
+  const p = ler("perfil", null);
+  $("desativar").hidden = !ler("alerta", null);
+  if (!p) return;
+  $("apelido").value = p.apelido;
+  $("cad-bairro").value = p.bairro;
+  sugerirRuas(p.bairro, "lista-ruas-cad");
+  $("cad-rua").value = p.rua;
+  $("referencia").value = p.referencia;
+  const a = ler("alerta", null);
+  if (a){ $("quando").value = a.quando; $("horario").value = a.horario; }
+}
+
+$("form-alerta").onsubmit = async e => {
+  e.preventDefault();
+  if (!await pedirConsentimento()) return mensagem("status-alerta","Nada foi salvo.");
+  const perfil = { apelido:$("apelido").value.trim(), bairro:$("cad-bairro").value,
+                   rua:$("cad-rua").value.trim(), referencia:$("referencia").value.trim() };
+  const alerta = { quando:$("quando").value, horario:$("horario").value };
+  if (!gravar("perfil", perfil) || !gravar("alerta", alerta))
+    return mensagem("status-alerta","Não foi possível salvar neste aparelho.");
+  $("desativar").hidden = false;
+  if (rotaValida(acharRota(perfil.bairro, perfil.rua)))
+    mensagem("status-alerta","Lembrete salvo!", true);
+  else
+    mensagem("status-alerta","Cadastro salvo. Sua rua está Ainda sem dados oficiais, por isso não haverá aviso por enquanto.");
+  if (temNotificacao && Notification.permission === "default") await Notification.requestPermission();
+  atualizarAvisoNotificacao();
+  verificarAlerta();
+};
+
+$("desativar").onclick = () => {
+  localStorage.removeItem("ecorota_alerta");
+  $("desativar").hidden = true;
+  mensagem("status-alerta","Lembrete desligado.", true);
+};
+
+const dataLocal = d => d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const horaTexto = d => String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+
+/* Verifica se é hora de avisar. Limite: 1 aviso por dia. */
+let verificando = false;
+async function verificarAlerta(){
+  const perfil = ler("perfil", null), alerta = ler("alerta", null);
+  if (!perfil || !alerta || verificando || !preferencias().coleta) return;
+  const agora = new Date(), hoje = dataLocal(agora);
+  if (ler("ultimoAviso", "") === hoje || horaTexto(agora) < alerta.horario) return;
+  const rota = acharRota(perfil.bairro, perfil.rua);
+  if (!rotaValida(rota)) return;
+
+  const diaColeta = (agora.getDay() + (alerta.quando === "vespera" ? 1 : 0)) % 7;
+  // No próprio dia, não avisa sobre coleta cujo horário já passou
+  const coletas = rota.coletas.filter(c => c.dias.includes(diaColeta) &&
+    (alerta.quando === "vespera" || c.hora > horaTexto(agora)));
+  if (!coletas.length) return;
+
+  verificando = true;
+  const texto = (DADOS.DEMONSTRACAO ? "[DEMONSTRAÇÃO] " : "")
+    + (alerta.quando === "vespera" ? "Amanhã" : "Hoje") + " tem "
+    + coletas.map(c => "coleta " + c.tipo + " às " + c.hora).join(" e ") + ".";
+  gravar("ultimoAviso", hoje);
+  mensagem("status-alerta", "" + texto, true);
+  await avisar(texto);
+  verificando = false;
+}
+async function avisar(texto){
+  try {
+    if (temNotificacao && Notification.permission === "granted"){
+      const reg = "serviceWorker" in navigator && await navigator.serviceWorker.getRegistration();
+      const opcoes = { body:texto, icon:"img/icon-192.png", tag:"ecorota" };
+      if (reg) await reg.showNotification("EcoRota", opcoes);   // necessário no Android
+      else new Notification("EcoRota", opcoes);
+    } else alert(texto);
+  } catch { alert(texto); }
+}
+
+/* ===== Configurar notificações ===== */
+const PREF_PADRAO = { coleta:true, caminhao:true, lixeiras:false, dicas:false };
+const preferencias = () => ({ ...PREF_PADRAO, ...ler("preferencias", {}) });
+function mostrarPreferencias(){
+  const p = preferencias();
+  Object.keys(PREF_PADRAO).forEach(k => $("n-"+k).checked = p[k]);
+}
+Object.keys(PREF_PADRAO).forEach(k => $("n-"+k).onchange = async e => {
+  const ligado = e.target.checked;
+  if (!await pedirConsentimento() || !gravar("preferencias", { ...preferencias(), [k]:ligado })){
+    mostrarPreferencias();
+    return mensagem("status-config","Nada foi salvo.");
+  }
+  mensagem("status-config","Preferência salva.", true);
+  if (ligado && temNotificacao && Notification.permission === "default") await Notification.requestPermission();
+  atualizarAvisoNotificacao();
+  verificarAvisos();
+});
+// Dica semanal: respeita o limite de 1 aviso por dia (o lembrete da coleta tem prioridade)
+async function verificarDica(){
+  if (!preferencias().dicas) return;
+  const agora = new Date(), hoje = dataLocal(agora);
+  if (ler("ultimoAviso", "") === hoje || agora - ler("ultimaDica", 0) < 7*24*3600*1000) return;
+  const d = DADOS.dicas[Math.floor(agora / (7*24*3600*1000)) % DADOS.dicas.length];
+  gravar("ultimoAviso", hoje); gravar("ultimaDica", agora.getTime());
+  await avisar("Dica de reciclagem – " + d.nome + ": pode separar " + d.pode.join(", ").toLowerCase() + ".");
+}
+async function verificarAvisos(){ await verificarAlerta(); await verificarDica(); }
+
+/* ===== Simulação do caminhão (não é posição real) ===== */
+let mapaCaminhao, caminhao, meuPonto, relogio, passo = 0, avisouPerto = false;
+async function abrirMapaCaminhao(){
+  try { await carregarLeaflet(); } catch { return semMapa("mapa-caminhao"); }
+  if (!mapaCaminhao){
+    $("mapa-caminhao").textContent = "";
+    mapaCaminhao = criarMapa("mapa-caminhao");
+    L.polyline(DADOS.trajetoSimulado, { color:"#2f5a27", weight:5, dashArray:"8 10" }).addTo(mapaCaminhao);
+    meuPonto = L.circleMarker(DADOS.trajetoSimulado[4], { radius:11, color:"#fff", weight:3, fillColor:"#0b4f8a", fillOpacity:1 })
+      .bindTooltip("Seu ponto").addTo(mapaCaminhao);
+    caminhao = L.marker(DADOS.trajetoSimulado[0], { icon:L.divIcon({ html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v11H2zM13 10h5l4 4v3h-9"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>', className:"caminhao-icone", iconSize:[36,36] }),
+      title:"Caminhão (simulação)" }).addTo(mapaCaminhao);
+    mapaCaminhao.on("click", e => { meuPonto.setLatLng(e.latlng); avisouPerto = false; atualizarCaminhao(); });
+  }
+  mapaCaminhao.invalidateSize();
+}
+// Posição entre dois pontos do trajeto (10 passos por trecho)
+function posicaoSimulada(){
+  const t = DADOS.trajetoSimulado, i = Math.min(Math.floor(passo/10), t.length-2), f = passo/10 - i;
+  return [ t[i][0] + (t[i+1][0]-t[i][0])*f, t[i][1] + (t[i+1][1]-t[i][1])*f ];
+}
+function atualizarCaminhao(){
+  if (!relogio) return;
+  caminhao.setLatLng(posicaoSimulada());
+  const metros = Math.round(mapaCaminhao.distance(caminhao.getLatLng(), meuPonto.getLatLng()) / 10) * 10;
+  const perto = metros <= 250 && preferencias().caminhao;
+  const texto = perto ? "Simulação: o caminhão está perto do seu ponto!" : "Simulação: caminhão a cerca de " + metros + " m.";
+  // Só reescreve quando muda, para o leitor de tela não repetir sem parar
+  if ($("status-caminhao").textContent !== texto) mensagem("status-caminhao", texto, perto);
+  if (perto && !avisouPerto){ avisouPerto = true; navigator.vibrate?.(300); }
+}
+function pararSimulacao(){
+  clearInterval(relogio); relogio = null;
+  $("simular").textContent = "Iniciar simulação";
+}
+$("simular").onclick = () => {
+  if (relogio) return pararSimulacao();
+  if (!mapaCaminhao) return mensagem("status-caminhao","O mapa ainda não carregou.");
+  passo = 0; avisouPerto = false;
+  const fim = (DADOS.trajetoSimulado.length-1) * 10;
+  relogio = setInterval(() => {
+    passo++; atualizarCaminhao();
+    if (passo >= fim) pararSimulacao();
+  }, 700);
+  $("simular").textContent = "Parar simulação";
+};
+
+/* ===== Libras (VLibras, gratuito). Carrega só quando pedido, para poupar internet ===== */
+function ligarLibras(){
+  $("painel-acess").close();
+  if ($("vlibras")) return;
+  const caixa = el("div");
+  caixa.id = "vlibras";
+  caixa.innerHTML = '<div vw class="enabled"><div vw-access-button class="active"></div>'
+    + '<div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>';
+  document.body.append(caixa);
+  const js = el("script");
+  js.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
+  js.onload = () => {
+    new window.VLibras.Widget("https://vlibras.gov.br/app");
+    window.onload?.();   // o plugin espera o evento de carregamento, que já passou
+    setTimeout(() => caixa.querySelector("[vw-access-button]").click(), 500);
+  };
+  js.onerror = () => { caixa.remove(); js.remove(); alert("Libras precisa de internet. Tente de novo."); };
+  document.body.append(js);
+}
+$("op-libras").onclick = ligarLibras;
+
+setInterval(verificarAvisos, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) verificarAvisos(); });
+
+/* ===== Mapa (Leaflet carregado só quando necessário, para internet fraca) ===== */
+let carregandoLeaflet;
+function carregarLeaflet(){
+  if (window.L) return Promise.resolve();
+  carregandoLeaflet ??= new Promise((ok, erro) => {
+    const css = el("link");
+    css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    css.integrity = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="; css.crossOrigin = "";
+    const js = el("script");
+    js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    js.integrity = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="; js.crossOrigin = "";
+    js.onload = ok;
+    js.onerror = () => { carregandoLeaflet = null; js.remove(); erro(); };
+    document.head.append(css, js);
+  });
+  return carregandoLeaflet;
+}
+function criarMapa(id){
+  const m = L.map(id).setView(TIANGUA, 14);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    { maxZoom:19, attribution:"&copy; OpenStreetMap" }).addTo(m);
+  return m;
+}
+const semMapa = id => $(id).textContent = "Mapa indisponível sem internet.";
+
+const todasOcorrencias = () => [
+  ...ler("ocorrencias", []),
+  ...DADOS.ocorrencias.map(o => ({...o, demo:true}))
+];
+
+function descreverOcorrencia(o){
+  const d = el("div", "", "cartao");
+  if (o.demo) d.append(el("span","DEMONSTRAÇÃO","etiqueta demo"));
+  const s = el("span", "Status: " + o.status, "etiqueta");
+  s.style.background = CORES[o.status]; s.style.color = "#fff";
+  d.append(s, el("h3", o.tipo), el("p", o.descricao));
+  if (o.foto){ const i = el("img","","previa"); i.src = o.foto; i.alt = "Foto da ocorrência"; d.append(i); }
+  return d;
+}
+
+let mapaGeral, marcadores;
+async function abrirMapaGeral(){
+  const lista = todasOcorrencias();
+  $("lista-ocorrencias").replaceChildren(...lista.map(descreverOcorrencia));
+  try { await carregarLeaflet(); } catch { return semMapa("mapa-geral"); }
+  if (!mapaGeral){
+    $("mapa-geral").textContent = "";
+    mapaGeral = criarMapa("mapa-geral");
+    marcadores = L.layerGroup().addTo(mapaGeral);
+  }
+  mapaGeral.invalidateSize();
+  marcadores.clearLayers();
+  lista.filter(o => o.status !== "rejeitada").forEach(o => {
+    const popup = descreverOcorrencia(o);
+    popup.className = "";
+    L.circleMarker([o.lat,o.lng], { radius:12, color:"#fff", weight:3, fillColor:CORES[o.status], fillOpacity:1 })
+      .bindPopup(popup).addTo(marcadores);
+  });
+}
+
+/* ===== 3. Denúncia ===== */
+let local = null, foto = null, mapaDenuncia, pino, processandoFoto = Promise.resolve();
+
+function mostrarPino(){
+  if (!mapaDenuncia || !local) return;
+  if (pino) pino.setLatLng(local);
+  else pino = L.circleMarker(local, { radius:12, color:"#fff", weight:3, fillColor:"#0b4f8a", fillOpacity:1 }).addTo(mapaDenuncia);
+}
+function definirLocal(lat, lng){
+  local = [lat, lng];
+  $("local-texto").textContent = "Local marcado: " + lat.toFixed(5) + ", " + lng.toFixed(5);
+  mostrarPino();
+}
+async function abrirMapaDenuncia(){
+  try { await carregarLeaflet(); }
+  catch { return semMapa("mapa-denuncia"); }
+  if (!mapaDenuncia){
+    $("mapa-denuncia").textContent = "";
+    mapaDenuncia = criarMapa("mapa-denuncia");
+    mapaDenuncia.on("click", e => definirLocal(e.latlng.lat, e.latlng.lng));
+    mostrarPino();
+  }
+  mapaDenuncia.invalidateSize();
+}
+$("usar-local").onclick = () => {
+  if (!navigator.geolocation) return $("local-texto").textContent = "Este aparelho não informa localização. Toque no mapa.";
+  $("local-texto").textContent = "Buscando sua localização…";
+  navigator.geolocation.getCurrentPosition(
+    p => { definirLocal(p.coords.latitude, p.coords.longitude); mapaDenuncia?.setView(local, 17); },
+    () => $("local-texto").textContent = "Não conseguimos sua localização. Toque no mapa.",
+    { enableHighAccuracy:true, timeout:15000 });
+};
+
+// Reduz a foto (máx. 800px) para caber no armazenamento do navegador.
+// Redesenhar no canvas também remove os metadados da imagem original (como GPS).
+$("foto").onchange = () => {
+  const arquivo = $("foto").files[0];
+  foto = null; $("previa").hidden = true;
+  if (!arquivo) return;
+  processandoFoto = createImageBitmap(arquivo).then(img => {
+    const escala = Math.min(1, 800 / Math.max(img.width, img.height));
+    const c = el("canvas");
+    c.width = img.width * escala; c.height = img.height * escala;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    foto = c.toDataURL("image/jpeg", 0.6);
+    $("previa").src = foto; $("previa").hidden = false;
+  }).catch(() => { $("foto").value = ""; mensagem("status-denuncia","Não foi possível abrir essa foto."); });
+};
+
+let salvando = false;
+$("form-denuncia").onsubmit = async e => {
+  e.preventDefault();
+  if (salvando) return;
+  if (!local) return mensagem("status-denuncia","Marque o local: use sua localização ou toque no mapa.");
+  salvando = true;
+  try {
+    await processandoFoto;
+    if (!await pedirConsentimento()) return mensagem("status-denuncia","Nada foi salvo.");
+    const lista = ler("ocorrencias", []);
+    lista.unshift({ id:String(Date.now()), tipo:$("tipo").value, descricao:$("descricao").value.trim(),
+                    foto, lat:local[0], lng:local[1], status:"aberta", criadaEm:new Date().toISOString() });
+    if (!gravar("ocorrencias", lista))
+      return mensagem("status-denuncia","Sem espaço no aparelho. Tente sem a foto.");
+    limparDenuncia();
+    mensagem("status-denuncia","Denúncia registrada neste aparelho. Veja no Mapa.", true);
+    oferecerWhatsApp(lista[0]);
+  } finally { salvando = false; }
+};
+// Envio opcional: só abre o WhatsApp quando a pessoa toca no botão. A foto não vai.
+function oferecerWhatsApp(o){
+  const lat = o.lat.toFixed(5), lng = o.lng.toFixed(5);
+  const texto = "EcoRota – " + o.tipo + "\n" + o.descricao + "\nLocal: https://www.openstreetmap.org/?mlat="
+    + lat + "&mlon=" + lng + "#map=18/" + lat + "/" + lng;
+  const url = "https://wa.me/" + DADOS.WHATSAPP_DESTINO.replace(/\D/g,"") + "?text=" + encodeURIComponent(texto);
+  const botao = el("button", "Enviar por WhatsApp");
+  botao.type = "button";
+  botao.onclick = () => window.open(url, "_blank", "noopener");
+  $("status-denuncia").append(el("p", "O texto vai para o WhatsApp. Você escolhe quem recebe.", "aviso"), botao);
+}
+function limparDenuncia(){
+  $("form-denuncia").reset();
+  local = null; foto = null;
+  $("previa").hidden = true; $("previa").removeAttribute("src");
+  $("local-texto").textContent = "Nenhum local marcado.";
+  if (pino){ pino.remove(); pino = null; }
+}
+
+/* ===== 5. Dicas e 6. Catadores ===== */
+DADOS.dicas.forEach(d => {
+  const c = el("article","","cartao");
+  c.append(el("h3", d.nome));
+  [["Pode", d.pode], ["Não pode", d.nao]].forEach(([titulo, itens]) => {
+    const ul = el("ul"); itens.forEach(i => ul.append(el("li", i)));
+    c.append(el("strong", titulo), ul);
+  });
+  $("lista-dicas").append(c);
+});
+DADOS.guia.forEach(g => {
+  const c = el("details","","cartao"), ol = el("ol");
+  g.passos.forEach(p => ol.append(el("li", p)));
+  c.append(el("summary", g.nome), ol);
+  $("lista-guia").append(c);
+});
+$("busca-guia").oninput = e => {
+  const termo = normaliza(e.target.value);
+  let achou = 0;
+  document.querySelectorAll("#lista-guia > *, #lista-dicas > *").forEach(c => {
+    c.hidden = !normaliza(c.textContent).includes(termo);
+    if (!c.hidden) achou++;
+  });
+  $("guia-vazio").hidden = achou > 0;
+};
+function mostrarCatadores(){
+  const cartao = k => {
+    const c = el("article","","cartao");
+    c.append(k.meu ? el("span","Seu cadastro – só neste aparelho","etiqueta") : etiquetaDemo(),
+             el("h3", k.nome), el("p", "Coleta: " + k.materiais), el("p", "Região: " + k.regiao),
+             el("p", k.meu && k.contato ? "Contato: " + k.contato : "Contato só com consentimento."));
+    if (k.horarios) c.append(el("p", "Horários: " + k.horarios));
+    return c;
+  };
+  const meu = ler("coletor", null);
+  const lista = meu?.mostrar ? [{ ...meu, meu:true }, ...DADOS.catadores] : DADOS.catadores;
+  $("lista-catadores").replaceChildren(...lista.map(cartao));
+  $("abrir-painel").hidden = !meu;
+  $("abrir-coletor").textContent = meu ? "Editar meu cadastro de coletor" : "Sou coletor: fazer cadastro";
+}
+mostrarCatadores();
+
+/* ===== Acessibilidade ===== */
+const ACESS_PADRAO = { letra:0, contraste:false, espaco:false };
+let acess = { ...ACESS_PADRAO, ...ler("acessibilidade", {}) };
+let lendo = false;
+
+function aplicarAcessibilidade(){
+  const raiz = document.documentElement.classList;
+  raiz.toggle("letra-1", acess.letra === 1);
+  raiz.toggle("letra-2", acess.letra === 2);
+  raiz.toggle("contraste", acess.contraste);
+  raiz.toggle("espaco", acess.espaco);
+  document.querySelectorAll("[data-letra]").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.letra) === acess.letra));
+  $("op-contraste").setAttribute("aria-pressed", acess.contraste);
+  $("op-espaco").setAttribute("aria-pressed", acess.espaco);
+}
+// Só guarda a preferência se já houver consentimento (LGPD)
+function mudarAcessibilidade(novo){
+  acess = { ...acess, ...novo };
+  if (ler("consentimento", null)) gravar("acessibilidade", acess);
+  aplicarAcessibilidade();
+}
+function pararLeitura(){
+  lendo = false;
+  window.speechSynthesis?.cancel();
+  $("op-ouvir").textContent = "Ouvir esta tela";
+}
+// Lê em voz alta os textos visíveis da tela atual
+function ouvirTela(){
+  if (lendo) return pararLeitura();
+  if (!("speechSynthesis" in window)) return $("nota-acess").textContent = "Este navegador não lê em voz alta.";
+  const area = $("entrada").hidden ? ".tela.ativa" : "#entrada";
+  const trechos = [...document.querySelectorAll(area + " :is(h2,h3,summary,p,li,label,strong,.etiqueta,button)")]
+    .filter(e => e.getClientRects().length && !e.closest(".leaflet-container"))
+    .map(e => e.innerText.replace(/\p{Extended_Pictographic}/gu, "").trim()).filter(Boolean);
+  speechSynthesis.cancel();
+  trechos.forEach((t, i) => {
+    const fala = new SpeechSynthesisUtterance(t);
+    fala.lang = "pt-BR";
+    if (i === trechos.length - 1) fala.onend = pararLeitura;
+    speechSynthesis.speak(fala);
+  });
+  lendo = true;
+  $("op-ouvir").textContent = "Parar leitura";
+}
+$("abrir-acess").onclick = abrirPainel;
+document.querySelectorAll("[data-acess]").forEach(b => b.onclick = abrirPainel);
+function abrirPainel(){
+  $("nota-acess").textContent = ler("consentimento", null)
+    ? "Suas escolhas ficam salvas neste aparelho."
+    : "As escolhas valem até fechar o app. Elas só são salvas depois que você aceitar o uso de dados.";
+  $("painel-acess").showModal();
+}
+$("fechar-acess").onclick = () => $("painel-acess").close();
+document.querySelectorAll("[data-letra]").forEach(b => b.onclick = () => mudarAcessibilidade({ letra:Number(b.dataset.letra) }));
+$("op-contraste").onclick = () => mudarAcessibilidade({ contraste:!acess.contraste });
+$("op-espaco").onclick = () => mudarAcessibilidade({ espaco:!acess.espaco });
+$("op-ouvir").onclick = ouvirTela;
+$("op-padrao").onclick = () => mudarAcessibilidade(ACESS_PADRAO);
+aplicarAcessibilidade();
+
+// Reserva espaço no fim da página conforme a altura do menu (muda com a letra)
+new ResizeObserver(() => document.body.style.paddingBottom = document.querySelector("nav").offsetHeight + 16 + "px")
+  .observe(document.querySelector("nav"));
+
+/* ===== Opinião sobre o app (só aparece se houver link) ===== */
+if (DADOS.LINK_OPINIAO){
+  const a = el("a", "Dar opinião sobre o app", "botao-link");
+  a.href = DADOS.LINK_OPINIAO; a.target = "_blank"; a.rel = "noopener";
+  $("area-opiniao").append(a);
+}
+
+/* ===== Apagar todos os dados ===== */
+$("apagar").onclick = () => {
+  if (!confirm("Apagar cadastros, lembrete e denúncias deste aparelho?")) return;
+  Object.keys(localStorage).filter(k => k.startsWith("ecorota_")).forEach(k => localStorage.removeItem(k));
+  $("form-alerta").reset(); $("form-busca").reset(); $("form-cadastro").reset(); limparDenuncia();
+  $("desativar").hidden = true;
+  ["resultado","status-alerta","status-denuncia","lista-ocorrencias"].forEach(id => $(id).replaceChildren());
+  marcadores?.clearLayers();
+  $("form-coletor").reset(); $("form-pedido").reset(); mostrarCatadores(); mostrarPedidos();
+  ["status-pedido","status-painel"].forEach(id => $(id).replaceChildren());
+  mudarAcessibilidade(ACESS_PADRAO);
+  mostrarPreferencias(); pararSimulacao(); $("status-config").replaceChildren();
+  mensagem("status-apagar","Todos os seus dados foram apagados.", true);
+};
+
+/* ===== Entrada: abertura -> perfil -> cadastro ===== */
+const atrasDaEntrada = () => document.querySelectorAll("body > header, body > main, body > nav");
+function mostrarPasso(nome){
+  pararLeitura();
+  ["abertura","perfil","cadastro","coletor"].forEach(p => $("passo-"+p).hidden = p !== nome);
+  $("entrada").scrollTop = 0;
+  $("passo-"+nome).querySelector("h2")?.focus();
+}
+function abrirEntrada(){
+  $("entrada").hidden = false;
+  atrasDaEntrada().forEach(e => e.inert = true);
+  mostrarPasso("abertura");
+  const seguir = () => { if (!$("passo-abertura").hidden) mostrarPasso("perfil"); };
+  $("passo-abertura").onclick = seguir;
+  setTimeout(seguir, 1800);
+}
+function fecharEntrada(tela){
+  $("entrada").hidden = true;
+  atrasDaEntrada().forEach(e => e.inert = false);
+  if (location.hash === "#entrada") history.replaceState(null, "", location.pathname);
+  irPara(tela);
+}
+$("sou-morador").onclick = () => {
+  const p = ler("perfil", null);
+  if (p){
+    $("e-apelido").value = p.apelido; $("e-bairro").value = p.bairro; $("e-rua").value = p.rua;
+    $("e-referencia").value = p.referencia; sugerirRuas(p.bairro, "lista-ruas-entrada");
+  }
+  mostrarPasso("cadastro");
+};
+/* ===== Cadastro do coletor ===== */
+const caixasMaterial = () => [...document.querySelectorAll('[name="material"]')];
+function abrirCadastroColetor(){
+  const k = ler("coletor", null);
+  $("form-coletor").reset();
+  $("status-coletor").replaceChildren();
+  if (k){
+    $("c-apelido").value = k.nome; $("c-regiao").value = k.regiao; $("c-mostrar").checked = k.mostrar;
+    $("c-horarios").value = k.horarios || ""; $("c-contato").value = k.contato || ""; $("c-consente").checked = !!k.contato;
+    caixasMaterial().forEach(c => c.checked = k.materiais.split(", ").includes(c.value));
+  }
+  $("entrada").hidden = false;
+  atrasDaEntrada().forEach(e => e.inert = true);
+  mostrarPasso("coletor");
+}
+$("sou-coletor").onclick = () => ler("coletor", null) ? fecharEntrada("painel-catador") : abrirCadastroColetor();
+$("abrir-coletor").onclick = abrirCadastroColetor;
+$("voltar-coletor").onclick = () => mostrarPasso("perfil");
+$("editar-catador").onclick = abrirCadastroColetor;
+$("abrir-painel").onclick = () => irPara("painel-catador");
+
+/* ===== Pedidos de retirada ===== */
+const todosPedidos = () => [ ...ler("pedidos", []), ...DADOS.pedidos.map(p => ({ ...p, demo:true })) ];
+function mostrarPedidos(){
+  const eu = ler("coletor", null), coletados = ler("coletados", []);
+  $("meu-perfil").replaceChildren();
+  $("lista-pedidos").replaceChildren();
+  if (!eu) return mensagem("meu-perfil","Faça o cadastro de catador para marcar coletas.");
+  const c = el("div","","cartao");
+  c.append(el("h3", eu.nome), el("p", "Região: " + eu.regiao), el("p", "Coleta: " + eu.materiais),
+           el("p", "Horários: " + (eu.horarios || "não informado")));
+  $("meu-perfil").append(c);
+  const lista = todosPedidos().filter(p => $("ver-todos").checked ||
+    (p.bairro === eu.regiao && eu.materiais.split(", ").includes(p.material)));
+  if (!lista.length) $("lista-pedidos").append(el("p","Nenhum pedido para sua região e materiais.","aviso"));
+  lista.forEach(p => {
+    const item = el("article","","cartao"), feito = coletados.includes(p.id);
+    if (p.demo) item.append(el("span","DEMONSTRAÇÃO","etiqueta demo"));
+    item.append(el("span", feito ? "Coletado" : "Aguardando", "etiqueta"), el("h3", p.material),
+      el("p", p.rua + " – " + p.bairro), el("p", p.referencia));
+    if (!feito){
+      const b = el("button","Marcar como coletado");
+      b.type = "button";
+      b.onclick = async () => {
+        if (!await pedirConsentimento() || !gravar("coletados", [...ler("coletados", []), p.id]))
+          return mensagem("status-painel","Nada foi salvo.");
+        mensagem("status-painel","Pedido marcado como coletado.", true);
+        mostrarPedidos();
+      };
+      item.append(b);
+    }
+    $("lista-pedidos").append(item);
+  });
+}
+$("ver-todos").onchange = mostrarPedidos;
+$("form-pedido").onsubmit = async e => {
+  e.preventDefault();
+  if (!await pedirConsentimento()) return mensagem("status-pedido","Nada foi salvo.");
+  const pedido = { id:"u"+Date.now(), material:$("r-material").value, bairro:$("r-bairro").value,
+                   rua:$("r-rua").value.trim(), referencia:$("r-ref").value.trim() };
+  if (!gravar("pedidos", [pedido, ...ler("pedidos", [])])) return mensagem("status-pedido","Não foi possível salvar.");
+  $("form-pedido").reset();
+  mensagem("status-pedido","Pedido registrado neste aparelho.", true);
+};
+$("form-coletor").onsubmit = async e => {
+  e.preventDefault();
+  const materiais = caixasMaterial().filter(c => c.checked).map(c => c.value);
+  if (!materiais.length) return mensagem("status-coletor","Marque pelo menos um material.");
+  if (!await pedirConsentimento()) return mensagem("status-coletor","Nada foi salvo.");
+  const k = { nome:$("c-apelido").value.trim(), regiao:$("c-regiao").value,
+              materiais:materiais.join(", "), mostrar:$("c-mostrar").checked,
+              horarios:$("c-horarios").value.trim(),
+              contato:$("c-consente").checked ? $("c-contato").value.trim() : "" };   // sem autorização, não guarda
+  if (!gravar("coletor", k)) return mensagem("status-coletor","Não foi possível salvar neste aparelho.");
+  mostrarCatadores();
+  fecharEntrada("painel-catador");
+};
+$("e-bairro").onchange = e => sugerirRuas(e.target.value, "lista-ruas-entrada");
+$("voltar-perfil").onclick = () => mostrarPasso("perfil");
+$("sem-cadastro").onclick = () => fecharEntrada("inicio");
+$("form-cadastro").onsubmit = async e => {
+  e.preventDefault();
+  if (!await pedirConsentimento()) return mensagem("status-cadastro","Nada foi salvo. Você pode entrar sem cadastro.");
+  const perfil = { apelido:$("e-apelido").value.trim(), bairro:$("e-bairro").value,
+                   rua:$("e-rua").value.trim(), referencia:$("e-referencia").value.trim() };
+  if (!gravar("perfil", perfil)) return mensagem("status-cadastro","Não foi possível salvar neste aparelho.");
+  preencherCadastro();
+  $("busca-bairro").value = perfil.bairro; sugerirRuas(perfil.bairro, "lista-ruas");
+  $("busca-rua").value = perfil.rua; $("form-busca").requestSubmit();
+  fecharEntrada("inicio");
+};
+
+/* ===== Início do app ===== */
+if (location.hash === "#entrada" || (!ler("perfil", null) && !ler("coletor", null))) abrirEntrada();
+preencherCadastro();
+atualizarAvisoNotificacao();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+mostrarPreferencias();
+verificarAvisos();
+</script>
+</body>
+</html>
